@@ -3,74 +3,104 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Create Companies
-  const company1 = await prisma.company.create({
-    data: {
+  // Create Companies (using upsert to handle existing records)
+  const company1 = await prisma.company.upsert({
+    where: { name: 'LTI' },
+    update: {},
+    create: {
       name: 'LTI',
     },
   });
 
-  // Create Interview Flows
-  const interviewFlow1 = await prisma.interviewFlow.create({
-    data: {
-      description: 'Standard development interview process',
-    },
+  // Create Interview Flows (using findFirst and create if not exists)
+  let interviewFlow1 = await prisma.interviewFlow.findFirst({
+    where: { description: 'Standard development interview process' },
   });
+  if (!interviewFlow1) {
+    interviewFlow1 = await prisma.interviewFlow.create({
+      data: {
+        description: 'Standard development interview process',
+      },
+    });
+  }
 
-  const interviewFlow2 = await prisma.interviewFlow.create({
-    data: {
-      description: 'Data science interview process',
-    },
+  let interviewFlow2 = await prisma.interviewFlow.findFirst({
+    where: { description: 'Data science interview process' },
   });
+  if (!interviewFlow2) {
+    interviewFlow2 = await prisma.interviewFlow.create({
+      data: {
+        description: 'Data science interview process',
+      },
+    });
+  }
 
-  // Create Positions
-  const position1 = await prisma.position.create({
-    data: {
+  // Create Positions (using findFirst and create if not exists)
+  let position1 = await prisma.position.findFirst({
+    where: {
       title: 'Software Engineer',
-      description: 'Develop and maintain software applications.',
-      status: 'Open',
-      isVisible: true,
-      location: 'Remote',
-      jobDescription: 'Full-stack development',
       companyId: company1.id,
-      interviewFlowId: interviewFlow1.id,
-      salaryMin: 50000,
-      salaryMax: 80000,
-      employmentType: 'Full-time',
-      benefits: 'Health insurance, 401k, Paid time off',
-      contactInfo: 'hr@lti.com',
-      requirements: '3+ years of experience in software development, knowledge in React and Node.js',
-      responsibilities: 'Develop, test, and maintain software solutions.',
-      companyDescription: 'LTI is a leading HR solutions provider.',
-      applicationDeadline: new Date('2024-12-31')
     },
   });
+  if (!position1) {
+    position1 = await prisma.position.create({
+      data: {
+        title: 'Software Engineer',
+        description: 'Develop and maintain software applications.',
+        status: 'Open',
+        isVisible: true,
+        location: 'Remote',
+        jobDescription: 'Full-stack development',
+        companyId: company1.id,
+        interviewFlowId: interviewFlow1.id,
+        salaryMin: 50000,
+        salaryMax: 80000,
+        employmentType: 'Full-time',
+        benefits: 'Health insurance, 401k, Paid time off',
+        contactInfo: 'hr@lti.com',
+        requirements: '3+ years of experience in software development, knowledge in React and Node.js',
+        responsibilities: 'Develop, test, and maintain software solutions.',
+        companyDescription: 'LTI is a leading HR solutions provider.',
+        applicationDeadline: new Date('2024-12-31')
+      },
+    });
+  }
 
-  const position2 = await prisma.position.create({
-    data: {
+  let position2 = await prisma.position.findFirst({
+    where: {
       title: 'Data Scientist',
-      description: 'Analyze and interpret complex data.',
-      status: 'Open',
-      isVisible: true,
-      location: 'Remote',
-      jobDescription: 'Data analysis and machine learning',
       companyId: company1.id,
-      interviewFlowId: interviewFlow2.id,
-      salaryMin: 60000,
-      salaryMax: 90000,
-      employmentType: 'Full-time',
-      benefits: 'Health insurance, 401k, Paid time off, Stock options',
-      contactInfo: 'hr@lti.com',
-      requirements: 'Master degree in Data Science or related field, proficiency in Python and R',
-      responsibilities: 'Analyze data sets to derive business insights and develop predictive models.',
-      companyDescription: 'LTI is a leading HR solutions provider.',
-      applicationDeadline: new Date('2024-12-31')
     },
   });
+  if (!position2) {
+    position2 = await prisma.position.create({
+      data: {
+        title: 'Data Scientist',
+        description: 'Analyze and interpret complex data.',
+        status: 'Open',
+        isVisible: true,
+        location: 'Remote',
+        jobDescription: 'Data analysis and machine learning',
+        companyId: company1.id,
+        interviewFlowId: interviewFlow2.id,
+        salaryMin: 60000,
+        salaryMax: 90000,
+        employmentType: 'Full-time',
+        benefits: 'Health insurance, 401k, Paid time off, Stock options',
+        contactInfo: 'hr@lti.com',
+        requirements: 'Master degree in Data Science or related field, proficiency in Python and R',
+        responsibilities: 'Analyze data sets to derive business insights and develop predictive models.',
+        companyDescription: 'LTI is a leading HR solutions provider.',
+        applicationDeadline: new Date('2024-12-31')
+      },
+    });
+  }
 
-  // Create Candidates
-  const candidate1 = await prisma.candidate.create({
-    data: {
+  // Create Candidates (using upsert to handle existing records by email)
+  const candidate1 = await prisma.candidate.upsert({
+    where: { email: 'john.doe@gmail.com' },
+    update: {},
+    create: {
       firstName: 'John',
       lastName: 'Doe',
       email: 'john.doe@gmail.com',
@@ -109,8 +139,10 @@ async function main() {
     },
   });
 
-  const candidate2 = await prisma.candidate.create({
-    data: {
+  const candidate2 = await prisma.candidate.upsert({
+    where: { email: 'jane.smith@gmail.com' },
+    update: {},
+    create: {
       firstName: 'Jane',
       lastName: 'Smith',
       email: 'jane.smith@gmail.com',
@@ -149,8 +181,10 @@ async function main() {
     },
   });
 
-  const candidate3 = await prisma.candidate.create({
-    data: {
+  const candidate3 = await prisma.candidate.upsert({
+    where: { email: 'carlos.garcia@example.com' },
+    update: {},
+    create: {
       firstName: 'Carlos',
       lastName: 'García',
       email: 'carlos.garcia@example.com',
@@ -189,61 +223,100 @@ async function main() {
     },
   });
 
-  // Create Interview Types
-  const interviewType1 = await prisma.interviewType.create({
-    data: {
-      name: 'HR Interview',
-      description: 'Assess overall fit, tech stack, salary range and availability',
-    },
+  // Create Interview Types (using findFirst and create if not exists)
+  let interviewType1 = await prisma.interviewType.findFirst({
+    where: { name: 'HR Interview' },
   });
+  if (!interviewType1) {
+    interviewType1 = await prisma.interviewType.create({
+      data: {
+        name: 'HR Interview',
+        description: 'Assess overall fit, tech stack, salary range and availability',
+      },
+    });
+  }
 
-  const interviewType2 = await prisma.interviewType.create({
-    data: {
-      name: 'Technical Interview',
-      description: 'Assess technical skills',
-    },
+  let interviewType2 = await prisma.interviewType.findFirst({
+    where: { name: 'Technical Interview' },
   });
+  if (!interviewType2) {
+    interviewType2 = await prisma.interviewType.create({
+      data: {
+        name: 'Technical Interview',
+        description: 'Assess technical skills',
+      },
+    });
+  }
 
-  const interviewType3 = await prisma.interviewType.create({
-    data: {
-      name: 'Hiring manager interview',
-      description: 'Assess cultural fit and professional goals',
-    },
+  let interviewType3 = await prisma.interviewType.findFirst({
+    where: { name: 'Hiring manager interview' },
   });
+  if (!interviewType3) {
+    interviewType3 = await prisma.interviewType.create({
+      data: {
+        name: 'Hiring manager interview',
+        description: 'Assess cultural fit and professional goals',
+      },
+    });
+  }
 
-  
-
-  // Create Interview Steps
-  const interviewStep1 = await prisma.interviewStep.create({
-    data: {
+  // Create Interview Steps (using findFirst and create if not exists)
+  let interviewStep1 = await prisma.interviewStep.findFirst({
+    where: {
       interviewFlowId: interviewFlow1.id,
-      interviewTypeId: interviewType1.id,
       name: 'Initial Screening',
-      orderIndex: 1,
     },
   });
+  if (!interviewStep1) {
+    interviewStep1 = await prisma.interviewStep.create({
+      data: {
+        interviewFlowId: interviewFlow1.id,
+        interviewTypeId: interviewType1.id,
+        name: 'Initial Screening',
+        orderIndex: 1,
+      },
+    });
+  }
 
-  const interviewStep2 = await prisma.interviewStep.create({
-    data: {
+  let interviewStep2 = await prisma.interviewStep.findFirst({
+    where: {
       interviewFlowId: interviewFlow1.id,
-      interviewTypeId: interviewType2.id,
       name: 'Technical Interview',
-      orderIndex: 2,
     },
   });
+  if (!interviewStep2) {
+    interviewStep2 = await prisma.interviewStep.create({
+      data: {
+        interviewFlowId: interviewFlow1.id,
+        interviewTypeId: interviewType2.id,
+        name: 'Technical Interview',
+        orderIndex: 2,
+      },
+    });
+  }
 
-  const interviewStep3 = await prisma.interviewStep.create({
-    data: {
+  let interviewStep3 = await prisma.interviewStep.findFirst({
+    where: {
       interviewFlowId: interviewFlow1.id,
-      interviewTypeId: interviewType3.id,
       name: 'Manager Interview',
-      orderIndex: 2,
     },
   });
+  if (!interviewStep3) {
+    interviewStep3 = await prisma.interviewStep.create({
+      data: {
+        interviewFlowId: interviewFlow1.id,
+        interviewTypeId: interviewType3.id,
+        name: 'Manager Interview',
+        orderIndex: 2,
+      },
+    });
+  }
 
-  // Create Employees
-  const employee1 = await prisma.employee.create({
-    data: {
+  // Create Employees (using upsert to handle existing records by email)
+  const employee1 = await prisma.employee.upsert({
+    where: { email: 'alice.johnson@lti.com' },
+    update: {},
+    create: {
       companyId: company1.id,
       name: 'Alice Johnson',
       email: 'alice.johnson@lti.com',
@@ -251,8 +324,10 @@ async function main() {
     },
   });
 
-  const employee2 = await prisma.employee.create({
-    data: {
+  const employee2 = await prisma.employee.upsert({
+    where: { email: 'bob.miller@lti.com' },
+    update: {},
+    create: {
       companyId: company1.id,
       name: 'Bob Miller',
       email: 'bob.miller@lti.com',
@@ -260,46 +335,78 @@ async function main() {
     },
   });
 
-  // Create Applications
-  const application1 = await prisma.application.create({
-    data: {
+  // Create Applications (using findFirst and create if not exists)
+  let application1 = await prisma.application.findFirst({
+    where: {
       positionId: position1.id,
       candidateId: candidate1.id,
-      applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
     },
   });
+  if (!application1) {
+    application1 = await prisma.application.create({
+      data: {
+        positionId: position1.id,
+        candidateId: candidate1.id,
+        applicationDate: new Date(),
+        currentInterviewStep: interviewStep2.id,
+      },
+    });
+  }
 
-  const application2 = await prisma.application.create({
-    data: {
+  let application2 = await prisma.application.findFirst({
+    where: {
       positionId: position2.id,
       candidateId: candidate1.id,
-      applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
     },
   });
+  if (!application2) {
+    application2 = await prisma.application.create({
+      data: {
+        positionId: position2.id,
+        candidateId: candidate1.id,
+        applicationDate: new Date(),
+        currentInterviewStep: interviewStep2.id,
+      },
+    });
+  }
 
-  const application3 = await prisma.application.create({
-    data: {
+  let application3 = await prisma.application.findFirst({
+    where: {
       positionId: position1.id,
       candidateId: candidate2.id,
-      applicationDate: new Date(),
-      currentInterviewStep: interviewStep2.id,
     },
   });
+  if (!application3) {
+    application3 = await prisma.application.create({
+      data: {
+        positionId: position1.id,
+        candidateId: candidate2.id,
+        applicationDate: new Date(),
+        currentInterviewStep: interviewStep2.id,
+      },
+    });
+  }
 
-  const application4 = await prisma.application.create({
-    data: {
+  let application4 = await prisma.application.findFirst({
+    where: {
       positionId: position1.id,
       candidateId: candidate3.id,
-      applicationDate: new Date(),
-      currentInterviewStep: interviewStep1.id,
     },
   });
+  if (!application4) {
+    application4 = await prisma.application.create({
+      data: {
+        positionId: position1.id,
+        candidateId: candidate3.id,
+        applicationDate: new Date(),
+        currentInterviewStep: interviewStep1.id,
+      },
+    });
+  }
 
-
-  // Create Interviews
+  // Create Interviews (using createMany with skipDuplicates)
   await prisma.interview.createMany({
+    skipDuplicates: true,
     data: [
       {
         applicationId: application1.id,
