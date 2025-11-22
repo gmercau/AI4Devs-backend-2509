@@ -20,3 +20,7 @@ Tu tarea es definir e implementar una estrategia para llevar a cabo la historia 
 La estrategia debe mantener coherencia con lo establecido en la historia de usuario.
 Genera la documentacion.
 Reraliza un listado resumido de cambios aplicados.
+
+prompt 4:
+Sos un experto desarrollador de software full stack.
+Dada esta historia de usuario @user_history_update_stage_candidate genera por medio de curl pruebas SOLO para las "funcionalidades basicas" dentro de los "criterios de aceptacion".
