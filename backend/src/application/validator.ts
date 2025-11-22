@@ -105,3 +105,36 @@ export const validateCandidateData = (data: any) => {
         validateCV(data.cv);
     }
 };
+
+/**
+ * Validates the data for updating a candidate's interview stage
+ * @param data - Object containing applicationId, interviewStepId, and optional notes
+ * @throws Error if validation fails
+ */
+export const validateUpdateStageData = (data: any) => {
+    // Validate applicationId: required, must be a positive integer
+    if (data.applicationId === undefined || data.applicationId === null) {
+        throw new Error('applicationId is required');
+    }
+    if (typeof data.applicationId !== 'number' || !Number.isInteger(data.applicationId) || data.applicationId <= 0) {
+        throw new Error('applicationId must be a valid positive integer');
+    }
+
+    // Validate interviewStepId: required, must be a positive integer
+    if (data.interviewStepId === undefined || data.interviewStepId === null) {
+        throw new Error('interviewStepId is required');
+    }
+    if (typeof data.interviewStepId !== 'number' || !Number.isInteger(data.interviewStepId) || data.interviewStepId <= 0) {
+        throw new Error('interviewStepId must be a valid positive integer');
+    }
+
+    // Validate notes: optional, but if provided must be a string with max 500 characters
+    if (data.notes !== undefined && data.notes !== null) {
+        if (typeof data.notes !== 'string') {
+            throw new Error('notes must be a string');
+        }
+        if (data.notes.length > 500) {
+            throw new Error('notes must not exceed 500 characters');
+        }
+    }
+};
