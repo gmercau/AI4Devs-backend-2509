@@ -1,5 +1,6 @@
 import { Application } from '../../domain/models/Application';
 import { Candidate } from '../../domain/models/Candidate';
+import { Position } from '../../domain/models/Position';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -100,5 +101,75 @@ export const updateApplicationStage = async (
     }
 
     return updatedApplication;
+};
+
+/**
+ * Gets all candidates in process for a specific position
+ * @param positionId - Position ID
+ * @returns Array of candidates with fullName, currentInterviewStep, and averageScore
+ * @throws Error if position not found
+ */
+export const getCandidatesInProcessByPosition = async (
+    positionId: number
+): Promise<{
+    fullName: string;
+    currentInterviewStep: string;
+    averageScore: number;
+}[]> => {
+    // 1. Validate position exists
+    const position = await Position.findOne(positionId);
+    if (!position) {
+        throw new Error('Position not found');
+    }
+
+    // 2. Get applications with relations
+    // Note: currentInterviewStep is not nullable in schema, so all applications have a step
+    const applications = await prisma.application.findMany({
+        where: {
+            positionId: positionId
+        },
+        include: {
+            candidate: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true
+                }
+            },
+            interviewStep: {
+                select: {
+                    name: true
+                }
+            },
+            interviews: {
+                select: {
+                    score: true
+                }
+            }
+        }
+    });
+
+    // 3. Process and format results
+    const formattedResults = applications.map(app => {
+        // Calculate average score
+        const validScores = app.interviews
+            .filter((i: { score: number | null }) => i.score !== null)
+            .map((i: { score: number | null }) => i.score as number);
+        
+        const averageScore = validScores.length > 0
+            ? validScores.reduce((sum: number, score: number) => sum + score, 0) / validScores.length
+            : 0;
+        
+        return {
+            fullName: `${app.candidate.firstName} ${app.candidate.lastName}`,
+            currentInterviewStep: app.interviewStep.name,
+            averageScore: Math.round(averageScore * 100) / 100 // Round to 2 decimals
+        };
+    });
+
+    // 4. Sort by average score descending
+    formattedResults.sort((a, b) => b.averageScore - a.averageScore);
+
+    return formattedResults;
 };
 
